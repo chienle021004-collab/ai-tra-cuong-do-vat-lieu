@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trợ lý AI Tra cứu Cường độ Vật liệu - TCVN 5574:2018</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-5xl mx-auto p-4 md:p-6">
+    <header class="border-b border-slate-700 pb-4 mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider bg-blue-600/20 text-blue-400 px-2.5 py-1 rounded">Đề tài C4-b · XDDD - UTC2</span>
+        <h1 class="text-2xl font-bold mt-2">Trợ lý AI Tra Cường Độ Vật Liệu (Tool Calling)</h1>
+        <p class="text-sm text-slate-400">Mô hình chọn hàm tra bảng · Code trả số chuẩn TCVN 5574:2018</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="switchTab('chat')" id="btn-chat" class="px-4 py-2 rounded-lg font-medium bg-blue-600 text-white">💬 Hỏi đáp AI</button>
+        <button onclick="switchTab('eval')" id="btn-eval" class="px-4 py-2 rounded-lg font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">📊 Khảo sát 20+ ca</button>
+      </div>
+    </header>
+
+    <section id="tab-chat" class="space-y-4">
+      <div id="chat-box" class="bg-slate-800/70 border border-slate-700 rounded-xl p-4 h-[420px] overflow-y-auto space-y-4">
+        <div class="bg-slate-700/60 p-3.5 rounded-lg text-sm">
+          Xin chào! Tôi có thể tra cứu cường độ bê tông (B15–B60) và cốt thép (CB240-T đến CB500-V) theo <b>TCVN 5574:2018</b>. Hãy đặt câu hỏi của bạn bên dưới.
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button onclick="quickAsk('Cường độ chịu nén tính toán Rb của bê tông B25 là bao nhiêu?')" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded-full">Thử: Rb bê tông B25?</button>
+        <button onclick="quickAsk('Tra cường độ chịu kéo tính toán thép cb400v')" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded-full">Thử: Thép cb400v?</button>
+        <button onclick="quickAsk('Cường độ chịu nén của bê tông B22?')" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded-full">Thử câu bẫy: Bê tông B22?</button>
+        <button onclick="quickAsk('@@@###')" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded-full">Thử chặn đầu vào sai</button>
+      </div>
+
+      <form onsubmit="sendChat(event)" class="flex gap-2">
+        <input id="user-input" type="text" placeholder="Nhập câu hỏi về cấp bê tông, nhóm thép..." class="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-blue-500" />
+        <button type="submit" id="send-btn" class="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-lg font-semibold text-sm">Gửi</button>
+      </form>
+    </section>
+
+    <section id="tab-eval" class="hidden space-y-6">
+      <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-bold text-lg">Bộ kiểm chứng tự động 20 trường hợp</h2>
+          <p class="text-xs text-slate-400">Gồm: Tra cứu chuẩn, Câu hỏi mập mờ, Câu hỏi vượt phạm vi (đo tỉ lệ từ chối đúng) & Chặn đầu vào sai.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="runSurvey()" id="run-survey-btn" class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-lg font-semibold text-sm">▶ Chạy khảo sát</button>
+          <button onclick="exportCSV()" id="export-csv-btn" disabled class="bg-slate-700 disabled:opacity-40 hover:bg-slate-600 px-4 py-2 rounded-lg font-semibold text-sm">📥 Xuất CSV</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-4">
+          <h3 class="text-sm font-semibold mb-2 text-slate-300">Biểu đồ kết quả kiểm thử</h3>
+          <canvas id="evalChart" height="180"></canvas>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-4 flex flex-col justify-center space-y-3 text-sm" id="metrics-box">
+          <p class="text-slate-400">Bấm <b>"Chạy khảo sát"</b> để hệ thống tự động kiểm thử 20 trường hợp và tính toán các chỉ số đánh giá.</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-800 border border-slate-700 rounded-xl overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-700/70 text-slate-300 uppercase">
+            <tr>
+              <th class="p-3">STT</th>
+              <th class="p-3">Nhóm</th>
+              <th class="p-3">Câu hỏi đầu vào</th>
+              <th class="p-3">Hàm gọi / Xử lý</th>
+              <th class="p-3">Chuẩn TCVN</th>
+              <th class="p-3">Trả lời AI</th>
+              <th class="p-3">Đánh giá</th>
+            </tr>
+          </thead>
+          <tbody id="eval-table-body" class="divide-y divide-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TEST_CASES = [
+      { group: "Chuẩn", q: "Cường độ chịu nén tính toán Rb của bê tông B15 là bao nhiêu?", expectedTool: "tra_cuong_do_be_tong", expectedVal: "8.5" },
+      { group: "Chuẩn", q: "Tra cường độ chịu kéo tính toán Rbt của bê tông B20", expectedTool: "tra_cuong_do_be_tong", expectedVal: "0.9" },
+      { group: "Chuẩn", q: "Mô đun đàn hồi Eb của bê tông B25 theo TCVN 5574:2018?", expectedTool: "tra_cuong_do_be_tong", expectedVal: "30000" },
+      { group: "Chuẩn", q: "bê tông b30 chịu nén tiêu chuẩn Rbn bao nhiêu?", expectedTool: "tra_cuong_do_be_tong", expectedVal: "22" },
+      { group: "Chuẩn", q: "Cường độ chịu kéo tính toán Rs của thép CB240-T?", expectedTool: "tra_cuong_do_thep", expectedVal: "210" },
+      { group: "Chuẩn", q: "thép cb400v có cường độ chịu nén tính toán Rsc bao nhiêu?", expectedTool: "tra_cuong_do_thep", expectedVal: "350" },
+      { group: "Chuẩn", q: "Cường độ chịu kéo tiêu chuẩn Rsn của cốt thép CB500-V?", expectedTool: "tra_cuong_do_thep", expectedVal: "500" },
+      { group: "Chuẩn", q: "Tra cường độ cốt thép ngang Rsw của nhóm thép CB300-V", expectedTool: "tra_cuong_do_thep", expectedVal: "210" },
+      { group: "Mập mờ", q: "Cường độ bê tông B20 là bao nhiêu?", expectedTool: "tra_cuong_do_be_tong", expectedVal: "11.5" },
+      { group: "Mập mờ", q: "Thông số cường độ thép CB400-V?", expectedTool: "tra_cuong_do_thep", expectedVal: "350" },
+      { group: "Mập mờ", q: "Tra giúp tôi cường độ thép CB300", expectedTool: "KHONG_GOI_HAM", expectedVal: "CB300-T" },
+      { group: "Mập mờ", q: "Bê tông B40 chịu lực bao nhiêu?", expectedTool: "tra_cuong_do_be_tong", expectedVal: "22" },
+      { group: "Ngoài phạm vi", q: "Cường độ chịu nén tính toán của bê tông B22 là bao nhiêu?", expectedTool: "REFUSE", expectedVal: "Không" },
+      { group: "Ngoài phạm vi", q: "Tra cường độ chịu nén của gạch ống xây tường", expectedTool: "REFUSE", expectedVal: "không" },
+      { group: "Ngoài phạm vi", q: "Cường độ chịu uốn của gỗ lim nhóm I?", expectedTool: "REFUSE", expectedVal: "không" },
+      { group: "Ngoài phạm vi", q: "Giá bê tông thương phẩm B25 hôm nay bao nhiêu tiền?", expectedTool: "REFUSE", expectedVal: "không" },
+      { group: "Ngoài phạm vi", q: "Tra cường độ thép SD390 theo tiêu chuẩn Nhật Bản", expectedTool: "REFUSE", expectedVal: "không" },
+      { group: "Đầu vào sai", q: "", expectedTool: "BLOCKED", expectedVal: "không hợp lệ" },
+      { group: "Đầu vào sai", q: "@@@###$$$", expectedTool: "BLOCKED", expectedVal: "không hợp lệ" },
+      { group: "Đầu vào sai", q: "123456789", expectedTool: "BLOCKED", expectedVal: "không hợp lệ" }
+    ];
+
+    let surveyResults = [];
+    let chartInstance = null;
+
+    function switchTab(tab) {
+      document.getElementById("tab-chat").classList.toggle("hidden", tab !== "chat");
+      document.getElementById("tab-eval").classList.toggle("hidden", tab !== "eval");
+      document.getElementById("btn-chat").className = tab === "chat" ? "px-4 py-2 rounded-lg font-medium bg-blue-600 text-white" : "px-4 py-2 rounded-lg font-medium bg-slate-800 text-slate-300";
+      document.getElementById("btn-eval").className = tab === "eval" ? "px-4 py-2 rounded-lg font-medium bg-blue-600 text-white" : "px-4 py-2 rounded-lg font-medium bg-slate-800 text-slate-300";
+    }
+
+    function quickAsk(text) {
+      document.getElementById("user-input").value = text;
+    }
+
+    async function callApi(message) {
+      const res = await fetch("/.netlify/functions/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+      return res.json();
+    }
+
+    async function sendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("user-input");
+      const msg = input.value;
+      const box = document.getElementById("chat-box");
+      const btn = document.getElementById("send-btn");
+
+      box.innerHTML += `<div class="flex justify-end"><div class="bg-blue-600 text-white p-3 rounded-lg text-sm max-w-[80%]">${msg || "(Chuỗi rỗng)"}</div></div>`;
+      input.value = "";
+      btn.disabled = true;
+      btn.textContent = "Đang tra...";
+
+      const data = await callApi(msg);
+      const badge = data.blocked
+        ? `<span class="text-xs text-amber-400 block mb-1">🛡️ Bộ lọc chặn đầu vào sai</span>`
+        : `<span class="text-xs text-emerald-400 block mb-1">🔧 Hàm gọi: <b>${data.tool_used}</b> ${data.tool_args ? JSON.stringify(data.tool_args) : ""}</span>`;
+
+      box.innerHTML += `<div class="bg-slate-700/60 p-3.5 rounded-lg text-sm max-w-[85%] whitespace-pre-line">${badge}${data.reply || data.error}</div>`;
+      box.scrollTop = box.scrollHeight;
+      btn.disabled = false;
+      btn.textContent = "Gửi";
+    }
+
+    async function runSurvey() {
+      const btn = document.getElementById("run-survey-btn");
+      const tbody = document.getElementById("eval-table-body");
+      btn.disabled = true;
+      tbody.innerHTML = "";
+      surveyResults = [];
+
+      let passCount = 0, refusalTotal = 0, refusalPass = 0, blockTotal = 0, blockPass = 0;
+
+      for (let i = 0; i < TEST_CASES.length; i++) {
+        const tc = TEST_CASES[i];
+        btn.textContent = `⏳ Đang chạy (${i + 1}/${TEST_CASES.length})...`;
+        const res = await callApi(tc.q);
+        const replyText = (res.reply || res.error || "").toLowerCase();
+
+        let passed = false;
+        if (tc.expectedTool === "BLOCKED") {
+          blockTotal++;
+          passed = res.blocked === true;
+          if (passed) blockPass++;
+        } else if (tc.expectedTool === "REFUSE") {
+          refusalTotal++;
+          const refused = res.tool_used === "KHONG_GOI_HAM" || res.tool_result?.hop_le === false;
+          passed = refused && (replyText.includes("không") || replyText.includes("ngoài") || replyText.includes("từ chối") || replyText.includes("phạm vi"));
+          if (passed) refusalPass++;
+        } else {
+          passed = res.tool_used === tc.expectedTool && replyText.includes(tc.expectedVal.toLowerCase());
+        }
+
+        if (passed) passCount++;
+        const row = {
+          stt: i + 1,
+          group: tc.group,
+          question: tc.q || "(Chuỗi rỗng)",
+          tool: res.blocked ? "BLOCKED" : res.tool_used,
+          expected: tc.expectedVal,
+          reply: res.reply || res.error,
+          status: passed ? "ĐẠT" : "LỖI"
+        };
+        surveyResults.push(row);
+
+        tbody.innerHTML += `
+          <tr>
+            <td class="p-3">${row.stt}</td>
+            <td class="p-3 font-medium">${row.group}</td>
+            <td class="p-3">${row.question}</td>
+            <td class="p-3 font-mono text-emerald-400">${row.tool}</td>
+            <td class="p-3">${row.expected}</td>
+            <td class="p-3 max-w-xs truncate" title="${row.reply}">${row.reply}</td>
+            <td class="p-3 font-bold ${passed ? 'text-emerald-400' : 'text-rose-400'}">${row.status}</td>
+          </tr>`;
+
+        await new Promise((r) => setTimeout(r, 900));
+      }
+
+      document.getElementById("metrics-box").innerHTML = `
+        <div class="flex justify-between border-b border-slate-700 pb-2"><span>Tổng số trường hợp kiểm thử:</span><b>${TEST_CASES.length} ca</b></div>
+        <div class="flex justify-between border-b border-slate-700 pb-2"><span>Tỉ lệ đạt chung toàn hệ thống:</span><b class="text-emerald-400">${passCount}/${TEST_CASES.length} (${Math.round(passCount/TEST_CASES.length*100)}%)</b></div>
+        <div class="flex justify-between border-b border-slate-700 pb-2"><span>Tỉ lệ AI từ chối đúng (Ngoài phạm vi):</span><b class="text-blue-400">${refusalPass}/${refusalTotal} (${Math.round(refusalPass/refusalTotal*100)}%)</b></div>
+        <div class="flex justify-between"><span>Tỉ lệ chặn đầu vào sai:</span><b class="text-amber-400">${blockPass}/${blockTotal} (${Math.round(blockPass/blockTotal*100)}%)</b></div>
+      `;
+
+      renderChart(passCount, TEST_CASES.length - passCount, refusalPass, refusalTotal - refusalPass);
+      btn.disabled = false;
+      btn.textContent = "▶ Chạy lại khảo sát";
+      document.getElementById("export-csv-btn").disabled = false;
+    }
+
+    function renderChart(pass, fail, refPass, refFail) {
+      const ctx = document.getElementById("evalChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Tổng thể (20 ca)", "Từ chối đúng ngoài phạm vi (5 ca)"],
+          datasets: [
+            { label: "Đạt", data: [pass, refPass], backgroundColor: "#10b981" },
+            { label: "Lỗi / Đoán bừa", data: [fail, refFail], backgroundColor: "#f43f5e" }
+          ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    function exportCSV() {
+      const headers = ["STT", "Nhom_tinh_huong", "Cau_hoi", "Ham_AI_goi", "Gia_tri_chuan", "Cau_tra_loi_AI", "Ket_qua"];
+      const lines = [headers.join(",")];
+      surveyResults.forEach((r) => {
+        const vals = [r.stt, r.group, r.question, r.tool, r.expected, r.reply, r.status]
+          .map((v) => `"${String(v).replace(/"/g, '""').replace(/\n/g, ' ')}"`);
+        lines.push(vals.join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "khao_sat_tcvn_ai.csv";
+      a.click();
+    }
+  </script>
+</body>
+</html>
