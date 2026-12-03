@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "tieu_chuan": "TCVN 5574:2018",
+    "ten_tieu_chuan": "Thiết kế kết cấu bê tông và bê tông cốt thép",
+    "don_vi_cuong_do": "MPa",
+    "don_vi_mo_dun_dan_hoi": "MPa"
+  },
+  "be_tong": {
+    "B15": { "R_bn": 11.0, "R_btn": 1.10, "R_b": 8.5, "R_bt": 0.75, "E_b": 24000, "ghi_chu": "Bê tông nặng đóng rắn tự nhiên" },
+    "B20": { "R_bn": 15.0, "R_btn": 1.35, "R_b": 11.5, "R_bt": 0.90, "E_b": 27500, "ghi_chu": "Bê tông nặng đóng rắn tự nhiên" },
+    "B25": { "R_bn": 18.5, "R_btn": 1.55, "R_b": 14.5, "R_bt": 1.05, "E_b": 30000, "ghi_chu": "Bê tông nặng đóng rắn tự nhiên" },
+    "B30": { "R_bn": 22.0, "R_btn": 1.75, "R_b": 17.0, "R_bt": 1.15, "E_b": 32500, "ghi_chu": "Bê tông nặng đóng rắn tự nhiên" },
+    "B35": { "R_bn": 25.5, "R_btn": 1.95, "R_b": 19.5, "R_bt": 1.30, "E_b": 34500, "ghi_chu": "Bê tông nặng đóng rắn tự nhiên" },
+    "B40": { "R_bn": 29.0, "R_btn": 2.10, "R_b": 22.0, "R_bt": 1.40, "E_b": 36000, "ghi_chu": "Bê tông nặng đóng rắn tự nhiên" },
+    "B45": { "R_bn": 32.0, "R_btn": 2.25, "R_b": 25.0, "R_bt": 1.50, "E_b": 37000, "ghi_chu": "Bê tông nặng đóng rắn tự nhiên" },
+    "B50": { "R_bn": 36.0, "R_btn": 2.45, "R_b": 27.5, "R_bt": 1.60, "E_b": 38000, "ghi_chu": "Bê tông nặng đóng rắn tự nhiên" },
+    "B55": { "R_bn": 39.5, "R_btn": 2.60, "R_b": 30.0, "R_bt": 1.70, "E_b": 39000, "ghi_chu": "Bê tông nặng đóng rắn tự nhiên" },
+    "B60": { "R_bn": 43.0, "R_btn": 2.75, "R_b": 33.0, "R_bt": 1.80, "E_b": 39500, "ghi_chu": "Bê tông nặng đóng rắn tự nhiên" }
+  },
+  "cot_thep": {
+    "CB240-T": { "loai": "Thép thanh tròn trơn", "R_sn": 240, "R_s": 210, "R_sc": 210, "R_sw": 170, "E_s": 200000, "ghi_chu": "Cốt thép thanh cán nóng" },
+    "CB300-T": { "loai": "Thép thanh tròn trơn", "R_sn": 300, "R_s": 260, "R_sc": 260, "R_sw": 210, "E_s": 200000, "ghi_chu": "Cốt thép thanh cán nóng" },
+    "CB300-V": { "loai": "Thép thanh có gân", "R_sn": 300, "R_s": 260, "R_sc": 260, "R_sw": 210, "E_s": 200000, "ghi_chu": "Cốt thép thanh cán nóng" },
+    "CB400-V": { "loai": "Thép thanh có gân", "R_sn": 400, "R_s": 350, "R_sc": 350, "R_sw": 280, "E_s": 200000, "ghi_chu": "Cốt thép thanh cán nóng" },
+    "CB500-V": { "loai": "Thép thanh có gân", "R_sn": 500, "R_s": 435, "R_sc": 435, "R_sc_ngan_han": 400, "R_sw": 300, "E_s": 200000, "ghi_chu": "R_sc = 435 MPa (dài hạn); R_sc = 400 MPa (ngắn hạn); R_sw giới hạn ở 300 MPa" }
+  }
+}
